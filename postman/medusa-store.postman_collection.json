@@ -1,0 +1,581 @@
+{
+  "info": {
+    "name": "Medusa Store QA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 List regions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/regions",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "regions"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "const j=pm.response.json(); pm.test('has regions',()=>pm.expect(j.regions.length).to.be.above(0)); pm.environment.set('region_id', j.regions[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 List products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/products?limit=10",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "const j=pm.response.json(); pm.test('has products',()=>pm.expect(j.products.length).to.be.above(0)); pm.test('response < 2s',()=>pm.expect(pm.response.responseTime).to.be.below(2000)); const v=j.products.find(p=>p.variants&&p.variants.length); if(v) pm.environment.set('variant_id', v.variants[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Create cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/carts",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "carts"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"region_id\": \"{{region_id}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.environment.set('cart_id', pm.response.json().cart.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Add line item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/carts/{{cart_id}}/line-items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "carts",
+            "{{cart_id}}",
+            "line-items"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"variant_id\": \"{{variant_id}}\", \"quantity\": 2}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "const c=pm.response.json().cart; pm.test('item qty 2',()=>pm.expect(c.items[0].quantity).to.eql(2)); pm.environment.set('line_item_id', c.items[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Update line item qty",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/carts/{{cart_id}}/line-items/{{line_item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "carts",
+            "{{cart_id}}",
+            "line-items",
+            "{{line_item_id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"quantity\": 3}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('qty 3',()=>pm.expect(pm.response.json().cart.items[0].quantity).to.eql(3));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Shipping options for cart",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/shipping-options?cart_id={{cart_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "shipping-options"
+          ],
+          "query": [
+            {
+              "key": "cart_id",
+              "value": "{{cart_id}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 NEG Add item qty -1",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/carts/{{cart_id}}/line-items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "carts",
+            "{{cart_id}}",
+            "line-items"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"variant_id\": \"{{variant_id}}\", \"quantity\": -1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejected with 4xx',()=>pm.expect(pm.response.code).to.be.within(400,499));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 NEG Add item invalid variant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/carts/{{cart_id}}/line-items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "carts",
+            "{{cart_id}}",
+            "line-items"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"variant_id\": \"variant_doesnotexist\", \"quantity\": 1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejected with 4xx',()=>pm.expect(pm.response.code).to.be.within(400,499));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 NEG Products without publishable key",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/store/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "store",
+            "products"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejected 400/401',()=>pm.expect([400,401]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Register customer (auth)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/customer/emailpass/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "customer",
+            "emailpass",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"qa.user+{{$timestamp}}@example.com\", \"password\": \"Passw0rd!QA\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.test('token returned',()=>pm.expect(pm.response.json().token).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Admin login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/user/emailpass",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "user",
+            "emailpass"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{admin_email}}\", \"password\": \"{{admin_password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));",
+              "pm.environment.set('admin_token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Admin list products",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/products?limit=5",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Admin list orders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/orders?limit=5",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 NEG Admin products without token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "products"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
