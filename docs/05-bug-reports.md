@@ -52,8 +52,8 @@ No product defects were confirmed in this test cycle. Two **observations** about
 | Issue | Cause | Resolution |
 |---|---|---|
 | Newman requests 11 to 13 returned 401 on first run | Admin email and password in the environment file did not match the real admin account | Created and used the correct admin login; re-run passed |
-| Playwright SMOKE-06 could not find the email field | Selector written for labels, but the form needed `name` attributes | Selector changed; further check pending |
-| Playwright SMOKE-04 could not find the expected cart element | Cart-page selector did not match this storefront | Test being fixed |
+| Playwright SMOKE-06 could not find the email field | Selector written for labels, but the form needed `name` attributes | Selectors now use `name` attributes and the test waits for login to finish before opening Products; re-run pending |
+| Playwright SMOKE-04 could not find the expected cart element | Cart-page selector did not match this storefront | Test now selects every product option, waits for the cart count to update and checks the cart row by `data-testid`; re-run pending |
 | Playwright SMOKE-03 failed once then passed | Slow first page load | Longer timeouts added |
 | Setup stopped with a Node version error | Medusa needs Node 22.22.0 or newer; local version was 22.16.0 | Upgraded Node |
 
