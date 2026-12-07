@@ -29,4 +29,7 @@ WHERE o.id IS NULL;
 SELECT id, display_id, email FROM "order"
 WHERE deleted_at IS NULL AND (email IS NULL OR email NOT LIKE '%_@_%._%');
 
--- Cleanup of QA data 
+-- Cleanup of QA data (optional, NOT read-only).
+-- Review the SELECT first; run the UPDATE only on a test database.
+-- SELECT id, title FROM product WHERE title LIKE 'QA-%' AND deleted_at IS NULL;
+-- UPDATE product SET deleted_at = now() WHERE title LIKE 'QA-%' AND deleted_at IS NULL;

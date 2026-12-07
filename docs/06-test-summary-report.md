@@ -65,7 +65,7 @@ Every feature area (F1 to F9 in the traceability matrix) has at least one manual
 
 All 30 manual cases passed, the API behaved correctly including all negative tests, the data checks were clean, and no defects were found. The remaining items are quality-of-testing work, not product risks:
 
-1. Fix the two Playwright selectors (SMOKE-04 and SMOKE-06) and re-run the suite.
+1. Fix the two Playwright selectors (SMOKE-04 and SMOKE-06) and re-run the suite. *(Fixes committed; re-run pending.)*
 2. Re-run the SQL checks against the database now that orders exist.
 3. Repeat the response-time check against a local or production-like database before treating slow responses as an issue.
 
