@@ -1,17 +1,30 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
-const storeUrl = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.STORE_URL;
+// Load playwright/.env if present (Node 20.12+). Real env vars still win.
+try {
+  process.loadEnvFile('.env');
+} catch {
+  /* no .env file: fall back to defaults below */
+}
 
 export default defineConfig({
   testDir: './tests',
+  // Medusa in dev mode (especially with a remote DB) is slow on first hits.
   timeout: 90_000,
   expect: { timeout: 20_000 },
-  retries: 1,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  fullyParallel: false, // tests share one store and one cart cookie per context
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 2 : 1,
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ['junit', { outputFile: 'test-results/junit.xml' }],
+  ],
   use: {
-    baseURL: storeUrl || 'http://localhost:8000',
+    baseURL: process.env.STORE_URL || 'http://localhost:8000',
     screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });
