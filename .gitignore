@@ -1,5 +1,21 @@
+# Dependencies
 node_modules/
+
+# Test output
 playwright/playwright-report/
 playwright/test-results/
+playwright/.auth/
+reports/
 newman/
+
+# Local secrets and environment overrides
 .env
+*.local.json
+
+# Accidental nested clone of this repository (do not track)
+/medusa-store-qa/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
